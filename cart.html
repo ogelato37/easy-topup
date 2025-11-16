@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>MediPeak Pharmacy | Cart</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css"/>
+  <style>
+    body { font-family: 'Inter', sans-serif; background: #000; color: #fff; }
+    .item { background: #111; border: 1px solid #222; }
+  </style>
+</head>
+<body class="min-h-screen">
+
+  <header class="bg-black border-b border-gray-800 sticky top-0 z-40">
+    <div class="container mx-auto px-4 py-4 flex justify-between items-center">
+      <a href="shop.html" class="flex items-center space-x-3">
+        <div class="w-10 h-10 bg-gradient-to-r from-blue-500 to-emerald-500 rounded-lg flex items-center justify-center">
+          <i class="fas fa-prescription-bottle-alt text-white text-lg"></i>
+        </div>
+        <h1 class="text-2xl font-bold">MediPeak</h1>
+      </a>
+      <a href="shop.html" class="text-gray-400 hover:text-white"><i class="fas fa-arrow-left"></i> Continue Shopping</a>
+    </div>
+  </header>
+
+  <main class="container mx-auto px-4 py-8">
+    <h2 class="text-3xl font-bold mb-8">Your Cart</h2>
+    <div id="cart-items" class="space-y-4"></div>
+    <div class="mt-8 p-6 bg-gray-900 rounded-lg">
+      <div class="flex justify-between text-xl font-bold mb-4">
+        <span>Total:</span>
+        <span id="cart-total">$0.00</span>
+      </div>
+      <a href="checkout.html" class="block w-full bg-gradient-to-r from-blue-600 to-emerald-600 text-white py-3 rounded-lg text-center font-bold hover:opacity-90 transition">
+        Proceed to Checkout
+      </a>
+    </div>
+  </main>
+
+  <script>
+    const products = [
+      { id: 1, name: "Wegovy® (Semaglutide)", price: 285 },
+      { id: 2, name: "Mounjaro® (Tirzepatide)", price: 312.5 },
+      { id: 3, name: "Zepbound® (Tirzepatide)", price: 310 },
+      { id: 4, name: "Somatropin HGH", price: 850 },
+      { id: 5, name: "Tirzepatide (Compounded)", price: 195 }
+    ];
+
+    let cart = JSON.parse(localStorage.getItem('medipharm-cart')) || [];
+    const itemsDiv = document.getElementById('cart-items');
+    const totalSpan = document.getElementById('cart-total');
+
+    function renderCart() {
+      itemsDiv.innerHTML = cart.length === 0 
+        ? '<p class="text-center text-gray-500 py-8">Your cart is empty</p>'
+        : cart.map(item => `
+          <div class="item p-4 rounded-lg flex justify-between items-center">
+            <div>
+              <p class="font-medium">${item.name}</p>
+              <p class="text-sm text-gray-400">${item.grams}g × $${products.find(p=>p.id==item.id).price}/g</p>
+            </div>
+            <div class="text-right">
+              <p class="font-bold">$${item.price.toFixed(2)}</p>
+              <button class="text-red-400 hover:text-red-300 text-sm mt-1 remove-item" data-id="${item.id}">Remove</button>
+            </div>
+          </div>
+        `).join('');
+
+      const total = cart.reduce((s,i) => s + i.price, 0);
+      totalSpan.textContent = `$${total.toFixed(2)}`;
+
+      document.querySelectorAll('.remove-item').forEach(btn => {
+        btn.addEventListener('click', () => {
+          cart = cart.filter(i => i.id != btn.dataset.id);
+          localStorage.setItem('medipharm-cart', JSON.stringify(cart));
+          renderCart();
+        });
+      });
+    }
+
+    renderCart();
+  </script>
+</body>
+</html>

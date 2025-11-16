@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>MediPeak Pharmacy | Shop</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css"/>
+  <style>
+    body { font-family: 'Inter', sans-serif; background: #000; color: #fff; }
+    .product-card { background: #111; border: 1px solid #222; transition: all 0.3s ease; }
+    .product-card:hover { border-color: #444; transform: translateY(-4px); }
+    .variant-btn { background: #222; color: #fff; padding: 0.5rem 1rem; border-radius: 0.375rem; font-size: 0.875rem; }
+    .variant-btn.selected { background: #3b82f6; }
+    .input-gram { -moz-appearance: textfield; }
+    .input-gram::-webkit-inner-spin-button { -webkit-appearance: none; }
+    .toast { position: fixed; bottom: 1.5rem; right: 1.5rem; z-index: 1000; animation: slideIn 0.4s ease-out; }
+    @keyframes slideIn { from { transform: translateX(100%); opacity: 0; } to { transform: translateX(0); opacity: 1; } }
+  </style>
+</head>
+<body class="min-h-screen">
+
+  <header class="bg-black border-b border-gray-800 sticky top-0 z-40">
+    <div class="container mx-auto px-4 py-4 flex justify-between items-center">
+      <div class="flex items-center space-x-3">
+        <div class="w-10 h-10 bg-gradient-to-r from-blue-500 to-emerald-500 rounded-lg flex items-center justify-center">
+          <i class="fas fa-prescription-bottle-alt text-white text-lg"></i>
+        </div>
+        <h1 class="text-2xl font-bold">MediPeak</h1>
+      </div>
+      <a href="cart.html" class="bg-gray-800 px-4 py-2 rounded-lg flex items-center space-x-2 hover:bg-gray-700 transition">
+        <i class="fas fa-shopping-cart"></i>
+        <span id="cart-count">0 items</span>
+      </a>
+    </div>
+  </header>
+
+  <main class="container mx-auto px-4 py-8">
+    <h2 class="text-3xl font-bold mb-8 text-center">Shop Medications</h2>
+    <div class="grid md:grid-cols-3 lg:grid-cols-4 gap-6" id="products-grid"></div>
+  </main>
+
+  <div id="toast" class="toast hidden bg-emerald-600 text-white px-6 py-3 rounded-full shadow-lg flex items-center space-x-3">
+    <i class="fas fa-check-circle"></i>
+    <span id="toast-msg"></span>
+  </div>
+
+  <script>
+    const products = [
+      { id: 1, name: "Wegovy® (Semaglutide)", brand: "Novo Nordisk", desc: "FDA-approved weekly injection. Avg 15-17% weight loss.", price: 285, maxG: 0.0024, variants: [0.001, 0.0017, 0.0024], img: "https://images.unsplash.com/photo-1631549917847-7e9e5c88b17b?w=400&h=400&fit=crop" },
+      { id: 2, name: "Mounjaro® (Tirzepatide)", brand: "Eli Lilly", desc: "Dual GIP/GLP-1. Up to 22.5% weight loss.", price: 312.5, maxG: 0.015, variants: [0.005, 0.01, 0.015], img: "https://images.unsplash.com/photo-1584308661627-0f0fd1d4e0c5?w=400&h=400&fit=crop" },
+      { id: 3, name: "Zepbound® (Tirzepatide)", brand: "Eli Lilly", desc: "Weight-loss branded. 20.9% avg loss.", price: 310, maxG: 0.015, variants: [0.005, 0.01, 0.015], img: "https://images.unsplash.com/photo-1576602976044-0b02ded7e7aa?w=400&h=400&fit=crop" },
+      { id: 4, name: "Somatropin HGH", brand: "Generic", desc: "Growth hormone for muscle & recovery.", price: 850, maxG: 0.004, variants: [0.001, 0.002, 0.004], img: "https://images.unsplash.com/photo-1571019613454-1cb2f99b2d8b?w=400&h=400&fit=crop" },
+      { id: 5, name: "Tirzepatide (Compounded)", brand: "503A/B", desc: "Custom gram dosing. Same efficacy.", price: 195, maxG: 0.015, variants: [0.005, 0.01, 0.015], img: "https://images.unsplash.com/photo-1631549917850-2c8a02f1d2d1?w=400&h=400&fit=crop" }
+    ];
+
+    let cart = JSON.parse(localStorage.getItem('medipharm-cart')) || [];
+    const grid = document.getElementById('products-grid');
+    const toast = document.getElementById('toast');
+    const toastMsg = document.getElementById('toast-msg');
+
+    function renderProducts() {
+      grid.innerHTML = '';
+      products.forEach(p => {
+        const card = document.createElement('div');
+        card.className = 'product-card rounded-lg overflow-hidden';
+        card.innerHTML = `
+          <img src="${p.img}" class="w-full h-48 object-cover">
+          <div class="p-5">
+            <h3 class="text-lg font-bold mb-1">${p.name}</h3>
+            <p class="text-xs text-gray-400 mb-2">${p.brand}</p>
+            <p class="text-sm text-gray-300 mb-4 line-clamp-2">${p.desc}</p>
+            <p class="text-xl font-bold text-blue-400 mb-3">$${p.price}/g</p>
+            <div class="space-y-3">
+              <div class="flex flex-wrap gap-2">
+                ${p.variants.map(g => `<button class="variant-btn" data-gram="${g}">${(g*1000).toFixed(1)}mg</button>`).join('')}
+              </div>
+              <input type="number" step="0.001" min="0.001" max="${p.maxG}" placeholder="or enter grams" class="input-gram w-full bg-gray-800 text-white px-3 py-2 rounded border border-gray-700 focus:border-blue-500 outline-none text-sm">
+              <button class="add-btn w-full bg-gradient-to-r from-blue-600 to-emerald-600 text-white py-2 rounded font-medium hover:opacity-90 transition flex items-center justify-center space-x-2" data-id="${p.id}">
+                <i class="fas fa-cart-plus"></i><span>Add to Cart</span>
+              </button>
+            </div>
+          </div>
+        `;
+        grid.appendChild(card);
+      });
+
+      document.querySelectorAll('.variant-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          btn.closest('.space-y-3').querySelectorAll('.variant-btn').forEach(b => b.classList.remove('selected'));
+          btn.classList.add('selected');
+          btn.closest('.space-y-3').querySelector('.input-gram').value = btn.dataset.gram;
+        });
+      });
+
+      document.querySelectorAll('.add-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const id = btn.dataset.id;
+          const input = btn.closest('.space-y-3').querySelector('.input-gram');
+          const grams = parseFloat(input.value);
+          if (!grams || grams <= 0) return showToast('Enter valid grams');
+          if (grams > products.find(p => p.id == id).maxG) return showToast('Exceeds max dose');
+          addToCart(id, grams);
+          input.value = '';
+          btn.closest('.space-y-3').querySelectorAll('.variant-btn').forEach(b => b.classList.remove('selected'));
+        });
+      });
+    }
+
+    function addToCart(id, grams) {
+      const product = products.find(p => p.id == id);
+      const existing = cart.find(i => i.id == id);
+      if (existing) existing.grams += grams;
+      else cart.push({ id, name: product.name, grams, price: product.price * grams });
+      localStorage.setItem('medipharm-cart', JSON.stringify(cart));
+      updateCartCount();
+      showToast(`${product.name} - ${grams}g added`);
+    }
+
+    function updateCartCount() {
+      const totalGrams = cart.reduce((s,i) => s + i.grams, 0).toFixed(3);
+      document.getElementById('cart-count').textContent = `${totalGrams}g (${cart.length} items)`;
+    }
+
+    function showToast(msg) {
+      toastMsg.textContent = msg;
+      toast.classList.remove('hidden');
+      setTimeout(() => toast.classList.add('hidden'), 3000);
+    }
+
+    renderProducts();
+    updateCartCount();
+  </script>
+</body>
+</html>

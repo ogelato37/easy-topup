@@ -1,0 +1,329 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>MediPeak Pharmacy | Checkout</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css"/>
+  <style>
+    body { font-family: 'Inter', sans-serif; background: #000; color: #fff; }
+    input, textarea, select { background: #111; border: 1px solid #333; color: #fff; padding: 0.75rem 1rem; border-radius: 0.5rem; }
+    input:focus, textarea:focus, select:focus { outline: none; border-color: #3b82f6; }
+    .payment-option { background: #111; border: 1px solid #333; padding: 1rem; border-radius: 0.5rem; cursor: pointer; }
+    .payment-option.selected { border-color: #3b82f6; background: #1a1a2e; }
+    .error { color: #ef4444; font-size: 0.875rem; margin-top: 0.25rem; }
+    .success { background: #10b981; color: white; padding: 1rem; border-radius: 0.5rem; margin-top: 1rem; text-align: center; display: none; }
+  </style>
+</head>
+<body class="min-h-screen">
+
+  <header class="bg-black border-b border-gray-800 sticky top-0 z-40">
+    <div class="container mx-auto px-4 py-4 flex justify-between items-center">
+      <a href="shop.html" class="flex items-center space-x-3">
+        <div class="w-10 h-10 bg-gradient-to-r from-blue-500 to-emerald-500 rounded-lg flex items-center justify-center">
+          <i class="fas fa-prescription-bottle-alt text-white text-lg"></i>
+        </div>
+        <h1 class="text-2xl font-bold">MediPeak</h1>
+      </a>
+      <a href="cart.html" class="text-gray-400 hover:text-white">Cart</a>
+    </div>
+  </header>
+
+  <main class="container mx-auto px-4 py-8 max-w-5xl">
+    <h2 class="text-3xl font-bold mb-8">Checkout</h2>
+    
+    <div class="grid lg:grid-cols-3 gap-8">
+      <!-- Billing Form -->
+      <div class="lg:col-span-2">
+        <form id="checkout-form" class="space-y-6">
+          <h3 class="text-xl font-bold mb-4">Billing Details</h3>
+
+          <div class="grid md:grid-cols-2 gap-4">
+            <div>
+              <label class="block text-sm font-medium mb-1">First name <span class="text-red-500">*</span></label>
+              <input type="text" id="first-name" required class="w-full">
+              <p class="error hidden" id="err-first">Billing First name is a required field.</p>
+            </div>
+            <div>
+              <label class="block text-sm font-medium mb-1">Last name <span class="text-red-500">*</span></label>
+              <input type="text" id="last-name" required class="w-full">
+              <p class="error hidden" id="err-last">Billing Last name is a required field.</p>
+            </div>
+          </div>
+
+          <div>
+            <label class="block text-sm font-medium mb-1">Company name (optional)</label>
+            <input type="text" id="company" class="w-full">
+          </div>
+
+          <div>
+            <label class="block text-sm font-medium mb-1">Country / Region <span class="text-red-500">*</span></label>
+            <select id="country" required class="w-full">
+              <option value="">Select a country / region...</option>
+              <option value="US">United States (US)</option>
+              <option value="CA">Canada</option>
+              <option value="GB">United Kingdom (UK)</option>
+              <option value="AU">Australia</option>
+              <option value="DE">Germany</option>
+              <option value="FR">France</option>
+              <option value="JP">Japan</option>
+              <option value="IN">India</option>
+            </select>
+            <p class="error hidden" id="err-country">Country is required.</p>
+          </div>
+
+          <div>
+            <label class="block text-sm font-medium mb-1">Street address <span class="text-red-500">*</span></label>
+            <input type="text" id="address1" placeholder="House number and street name" required class="w-full mb-2">
+            <input type="text" id="address2" placeholder="Apartment, suite, unit, etc. (optional)" class="w-full">
+            <p class="error hidden" id="err-address">Billing Street address is a required field.</p>
+          </div>
+
+          <div>
+            <label class="block text-sm font-medium mb-1">Town / City <span class="text-red-500">*</span></label>
+            <input type="text" id="city" required class="w-full">
+            <p class="error hidden" id="err-city">Billing Town / City is a required field.</p>
+          </div>
+
+          <div class="grid md:grid-cols-2 gap-4">
+            <div>
+              <label class="block text-sm font-medium mb-1">State <span class="text-red-500">*</span></label>
+              <select id="state" required class="w-full">
+                <option value="">Select an option...</option>
+                <option value="AL">Alabama</option>
+                <option value="CA">California</option>
+                <option value="NY">New York</option>
+                <option value="TX">Texas</option>
+                <option value="FL">Florida</option>
+                <!-- Add more -->
+              </select>
+              <p class="error hidden" id="err-state">State is required.</p>
+            </div>
+            <div>
+              <label class="block text-sm font-medium mb-1">ZIP Code <span class="text-red-500">*</span></label>
+              <input type="text" id="zip" required class="w-full">
+              <p class="error hidden" id="err-zip">Billing ZIP Code is a required field.</p>
+            </div>
+          </div>
+
+          <div class="grid md:grid-cols-2 gap-4">
+            <div>
+              <label class="block text-sm font-medium mb-1">Phone <span class="text-red-500">*</span></label>
+              <input type="tel" id="phone" required class="w-full">
+              <p class="error hidden" id="err-phone">Billing Phone is a required field.</p>
+            </div>
+            <div>
+              <label class="block text-sm font-medium mb-1">Email address <span class="text-red-500">*</span></label>
+              <input type="email" id="email" required class="w-full">
+              <p class="error hidden" id="err-email">Billing Email address is a required field.</p>
+            </div>
+          </div>
+
+          <div class="flex items-center space-x-2">
+            <input type="checkbox" id="ship-different" class="text-blue-600">
+            <label for="ship-different" class="text-sm">Ship to a different address?</label>
+          </div>
+
+          <div>
+            <label class="block text-sm font-medium mb-1">Order notes (optional)</label>
+            <textarea id="notes" rows="3" placeholder="Notes about your order..." class="w-full"></textarea>
+          </div>
+        </form>
+      </div>
+
+      <!-- Order Summary + Payment -->
+      <div>
+        <div class="bg-gray-900 p-6 rounded-lg space-y-6">
+          <h3 class="text-xl font-bold">Your Order</h3>
+          <div id="order-items" class="space-y-3 text-sm"></div>
+          <div class="border-t border-gray-700 pt-4">
+            <div class="flex justify-between text-xl font-bold">
+              <span>Total:</span>
+              <span id="order-total">$0.00</span>
+            </div>
+          </div>
+
+          <h3 class="text-xl font-bold mt-6">Payment Method</h3>
+          <div class="space-y-3">
+            <label class="payment-option flex items-center space-x-3">
+              <input type="radio" name="payment" value="Bank Transfer" class="text-blue-600">
+              <div><p class="font-medium">Direct Bank Transfer</p><p class="text-xs text-gray-400">Details in email</p></div>
+            </label>
+            <label class="payment-option flex items-center space-x-3">
+              <input type="radio" name="payment" value="Bitcoin" class="text-blue-600">
+              <div><p class="font-medium">Bitcoin (BTC)</p><p class="text-xs text-gray-400">BTC, ETH, USDT</p></div>
+            </label>
+            <label class="payment-option flex items-center space-x-3">
+              <input type="radio" name="payment" value="Cash App" class="text-blue-600">
+              <div><p class="font-medium">Cash App / Zelle</p></div>
+            </label>
+            <label class="payment-option flex items-center space-x-3">
+              <input type="radio" name="payment" value="PayPal" class="text-blue-600">
+              <div><p class="font-medium">PayPal</p></div>
+            </label>
+            <label class="payment-option flex items-center space-x-3">
+              <input type="radio" name="payment" value="Venmo" class="text-blue-600">
+              <div><p class="font-medium">Venmo</p></div>
+            </label>
+            <label class="payment-option flex items-center space-x-3">
+              <input type="radio" name="payment" value="Apple Pay" class="text-blue-600">
+              <div><p class="font-medium">Apple Pay</p></div>
+            </label>
+            <label class="payment-option flex items-center space-x-3">
+              <input type="radio" name="payment" value="Google Pay" class="text-blue-600">
+              <div><p class="font-medium">Google Pay</p></div>
+            </label>
+            <label class="payment-option flex items-center space-x-3">
+              <input type="radio" name="payment" value="Cash on Delivery" class="text-blue-600">
+              <div><p class="font-medium">Cash on Delivery</p></div>
+            </label>
+          </div>
+
+          <button id="place-order" class="w-full bg-gradient-to-r from-blue-600 to-emerald-600 text-white py-4 rounded-lg font-bold hover:opacity-90 transition mt-6">
+            Place Order
+          </button>
+
+          <div id="success-msg" class="success">
+            Order sent! Check your email for confirmation.
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <!-- EmailJS SDK -->
+  <script type="text/javascript" src="https://cdn.jsdelivr.net/npm/@emailjs/browser@3/dist/email.min.js"></script>
+  <script type="text/javascript">
+    (function(){
+      emailjs.init("YOUR_PUBLIC_KEY"); // Replace with your EmailJS Public Key
+    })();
+  </script>
+
+  <script>
+    const products = [
+      { id: 1, name: "Wegovy® (Semaglutide)", price: 285 },
+      { id: 2, name: "Mounjaro® (Tirzepatide)", price: 312.5 },
+      { id: 3, name: "Zepbound® (Tirzepatide)", price: 310 },
+      { id: 4, name: "Somatropin HGH", price: 850 },
+      { id: 5, name: "Tirzepatide (Compounded)", price: 195 }
+    ];
+
+    let cart = JSON.parse(localStorage.getItem('medipharm-cart')) || [];
+    const itemsDiv = document.getElementById('order-items');
+    const totalSpan = document.getElementById('order-total');
+    const placeBtn = document.getElementById('place-order');
+    const successMsg = document.getElementById('success-msg');
+
+    function renderOrder() {
+      itemsDiv.innerHTML = cart.length === 0 
+        ? '<p class="text-gray-500">No items</p>'
+        : cart.map(item => `
+          <div class="flex justify-between">
+            <span>${item.name}</span>
+            <span>${item.grams}g × $${products.find(p=>p.id==item.id).price} = $${item.price.toFixed(2)}</span>
+          </div>
+        `).join('');
+      const total = cart.reduce((s,i) => s + i.price, 0);
+      totalSpan.textContent = `$${total.toFixed(2)}`;
+    }
+
+    // Payment selection
+    document.querySelectorAll('input[name="payment"]').forEach(radio => {
+      radio.addEventListener('change', () => {
+        document.querySelectorAll('.payment-option').forEach(opt => opt.classList.remove('selected'));
+        radio.closest('.payment-option').classList.add('selected');
+      });
+    });
+
+    // Validation
+    function validate() {
+      let valid = true;
+      const fields = [
+        { id: 'first-name', err: 'err-first' },
+        { id: 'last-name', err: 'err-last' },
+        { id: 'address1', err: 'err-address' },
+        { id: 'city', err: 'err-city' },
+        { id: 'state', err: 'err-state' },
+        { id: 'zip', err: 'err-zip' },
+        { id: 'phone', err: 'err-phone' },
+        { id: 'email', err: 'err-email' },
+        { id: 'country', err: 'err-country' }
+      ];
+
+      fields.forEach(f => {
+        const el = document.getElementById(f.id);
+        const err = document.getElementById(f.err);
+        if (!el.value.trim()) {
+          err.classList.remove('hidden');
+          valid = false;
+        } else {
+          err.classList.add('hidden');
+        }
+      });
+
+      const payment = document.querySelector('input[name="payment"]:checked');
+      if (!payment) {
+        alert('Please select a payment method');
+        valid = false;
+      }
+
+      return valid;
+    }
+
+    placeBtn.onclick = async () => {
+      if (!validate()) return;
+
+      placeBtn.disabled = true;
+      placeBtn.textContent = "Sending...";
+
+      const data = {
+        first: document.getElementById('first-name').value,
+        last: document.getElementById('last-name').value,
+        company: document.getElementById('company').value || 'N/A',
+        country: document.getElementById('country').options[document.getElementById('country').selectedIndex].text,
+        address1: document.getElementById('address1').value,
+        address2: document.getElementById('address2').value || '',
+        city: document.getElementById('city').value,
+        state: document.getElementById('state').options[document.getElementById('state').selectedIndex].text,
+        zip: document.getElementById('zip').value,
+        phone: document.getElementById('phone').value,
+        email: document.getElementById('email').value,
+        notes: document.getElementById('notes').value || 'None',
+        payment: document.querySelector('input[name="payment"]:checked').value
+      };
+
+      const items = cart.map(i => `${i.name}: ${i.grams}g`).join('\n');
+      const total = cart.reduce((s,i) => s + i.price, 0).toFixed(2);
+
+      const templateParams = {
+        to_email: "yourpharmacy@gmail.com", // CHANGE THIS
+        customer_name: `${data.first} ${data.last}`,
+        customer_email: data.email,
+        customer_phone: data.phone,
+        shipping_address: `${data.address1}${data.address2 ? ', ' + data.address2 : ''}, ${data.city}, ${data.state} ${data.zip}, ${data.country}`,
+        payment_method: data.payment,
+        order_notes: data.notes,
+        order_items: items,
+        order_total: `$${total}`
+      };
+
+      try {
+        await emailjs.send('YOUR_SERVICE_ID', 'YOUR_TEMPLATE_ID', templateParams);
+        successMsg.style.display = 'block';
+        localStorage.removeItem('medipharm-cart');
+        setTimeout(() => location.href = 'shop.html', 3000);
+      } catch (error) {
+        alert('Failed to send order. Please try again.');
+        console.error(error);
+      } finally {
+        placeBtn.disabled = false;
+        placeBtn.textContent = "Place Order";
+      }
+    };
+
+    renderOrder();
+  </script>
+</body>
+</html>
